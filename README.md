@@ -4,6 +4,8 @@
 
 Built with SQL in dbt (DuckDB locally, BigQuery-ready) and Python (statsmodels, matplotlib) on 28.4 million flight records and 1.2 million route-level traffic records (January 2023 – August 2026).
 
+**[View the dashboard](https://rishi-ps.github.io/dashboards/southwest-fees.html)**: the three findings, the two charts behind them and the key estimates on one page.
+
 ## The question
 
 Southwest dropped two things that set it apart for decades:
@@ -90,7 +92,9 @@ An **overlap route** is one where Southwest and at least one rival each flew at 
 
 ## Dashboard
 
-[`outputs/dashboard.png`](outputs/dashboard.png) shows the results on one page: estimates, shares, load factors, monthly capacity vs. demand, the most affected routes, route groups and cancellations. Rebuild it with `python src/06_dashboard.py`.
+The [interactive dashboard](https://rishi-ps.github.io/dashboards/southwest-fees.html) is built by `python src/07_build_dashboard.py` into `dashboard/southwest_fee_dashboard.html`.
+
+A static one-page version, [`outputs/dashboard.png`](outputs/dashboard.png), shows the results on one page: estimates, shares, load factors, monthly capacity vs. demand, the most affected routes, route groups and cancellations. Rebuild it with `python src/06_dashboard.py`.
 
 ![Dashboard](outputs/dashboard.png)
 
@@ -111,9 +115,11 @@ src/03_download_t100.py          BTS T-100 route-level traffic (data/raw/t100/)
 src/04_parse_complaints.py       DOT complaint report PDFs -> data/raw/complaints.csv
 src/05_analysis.py               estimates, robustness, route ranking, figures
 src/06_dashboard.py              one-page dashboard (outputs/dashboard.png)
+src/07_build_dashboard.py        interactive dashboard (dashboard/southwest_fee_dashboard.html)
 src/load_bigquery.py             load data/raw into BigQuery
 dbt/                             staging -> intermediate -> marts, with tests
 outputs/                         tables (CSV), figures, dashboard
+dashboard/                       interactive dashboard (template/ holds its HTML, CSS and JavaScript)
 ```
 
 ## Reproduce
@@ -130,6 +136,7 @@ python src/04_parse_complaints.py                 # needs report PDFs in data/ra
 (cd dbt && dbt build --profiles-dir .)            # builds data/warehouse.duckdb and runs all tests
 python src/05_analysis.py
 python src/06_dashboard.py
+python src/07_build_dashboard.py                  # interactive dashboard
 ```
 
 **Complaint reports:** DOT's site blocks scripted downloads. Save the monthly report PDFs into `data/raw/atcr/` with a browser.

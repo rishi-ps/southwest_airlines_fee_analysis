@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did Southwest lose travelers after ending free bags? | Fee change dashboard</title>
+<meta name="description" content="Analysis of Southwest Airlines' bag fees and assigned seating: no measurable loss of travelers to rivals on 439 shared routes, built from 28.4 million flight records.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23008aa0'/%3E%3Cpath d='M6 18l20-7-3 9-6-1-3 5-1-6z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f1f6f8; --surface: #ffffff; --ink: #0f1d26; --ink-2: #51626d;
+  --hair: #dee8ec; --hair-strong: #c6d5dc; --grid: #e6eef1; --axis: #b6c6ce; --shade: rgba(0,138,160,.07);
+  --accent: #008aa0; --accent-ink: #006f80; --accent-wash: #e0f1f4; --on-accent: #ffffff; --link: #006f80;
+  --c1: #008aa0; --c2: #6a4ce2; --c3: #e8702a; --ref: #8a979e; --muted-mark: #aab6bc;
+  --tip-bg: #0f1d26; --tip-ink: #f1f6f8;
+  --good: #1f9d55; --good-ink: #157a41; --good-wash: #e3f5ea;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b141c; --surface: #111b26; --ink: #e6eef3; --ink-2: #9aabb6;
+  --hair: #1f2d39; --hair-strong: #2c3d4b; --grid: #1b2833; --axis: #3a4c5a; --shade: rgba(31,163,173,.10);
+  --accent: #1fa3ad; --accent-ink: #5cc8d0; --accent-wash: #12303a; --on-accent: #06141a; --link: #5cc8d0;
+  --c1: #1fa3ad; --c2: #9887ef; --c3: #e8792f; --ref: #788893; --muted-mark: #4d5d69;
+  --tip-bg: #e6eef3; --tip-ink: #0b141c;
+  --good: #3cbf74; --good-ink: #6fd89a; --good-wash: #12301f;
+}
+/*__CSS__*/
+.findings { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: f; }
+.finding { background: var(--surface); border: 1px solid var(--hair); border-radius: 14px; padding: 18px; counter-increment: f; }
+.finding .value { font-size: clamp(34px, 4vw, 44px); font-weight: 650; line-height: 1.05; margin: 0 0 10px; color: var(--accent-ink); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.finding h2 { font-size: 18px; line-height: 1.3; margin: 0 0 6px; }
+.finding h2 { display: flex; gap: 8px; align-items: flex-start; }
+.finding h2::before { content: "\2713"; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--good); color: var(--on-accent); font-size: 13px; display: grid; place-items: center; margin-top: 1px; }
+.finding { border-top: 4px solid var(--good); }
+main { background: radial-gradient(ellipse 55% 460px at 80% 0, var(--good-wash), transparent) no-repeat; }
+.bottom-line { border-left-color: var(--good); background: var(--good-wash); }
+.keytable td.pos b, .keytable td.pos { color: var(--good-ink); }
+.finding p { font-size: 15px; color: var(--ink-2); margin: 0; }
+.bottom-line { margin-top: 18px; font-size: 17px; max-width: none; }
+.keytable { width: 100%; border-collapse: collapse; font-size: 15px; }
+.keytable th, .keytable td { padding: 10px 12px; border-bottom: 1px solid var(--hair); text-align: left; vertical-align: top; }
+.keytable th { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+.keytable td.num, .keytable th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.keytable td.num b { font-size: 16px; }
+.keytable .ns { color: var(--ink-2); font-size: 12.5px; display: block; font-weight: 400; }
+.keytable tr.placebo td { background: var(--page); }
+details.method { margin-top: 0; }
+details.method summary { cursor: pointer; font-size: 18px; font-weight: 650; min-height: 36px; display: flex; align-items: center; }
+@media (max-width: 860px) { .findings { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .keytable thead { display: none; }
+  .keytable tr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+  .keytable td { border: 0; padding: 2px 0; }
+  .keytable td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  .keytable td.num { text-align: left; }
+  .keytable td[data-label]::before { content: attr(data-label); display: block; color: var(--ink-2); font-size: 12.5px; }
+}
+.conclusion { border-top: 4px solid var(--good); }
+.takeaways { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; }
+.takeaways li { display: flex; gap: 12px; align-items: flex-start; font-size: 16.5px; max-width: 80ch; }
+.takeaways li::before { content: "\2713"; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--good); color: var(--on-accent); font-size: 13px; display: grid; place-items: center; margin-top: 1px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Airline fee change study, back to top">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 14l18-6-2.7 8-5.3-1-2.7 4.6-.9-5.4z"/></svg></span>
+      Airline fee change study
+    </a>
+    <nav aria-label="Page links">
+      <a class="btn" href="https://github.com/rishi-ps/southwest_airlines_fee_analysis" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-6.9a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.7s-1.2-.4-3.9 1.4a13.4 13.4 0 0 0-7 0C6.3 1.8 5.1 2.2 5.1 2.2a5 5 0 0 0-.1 3.7 5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.5 6.4 6.9a3.4 3.4 0 0 0-.9 2.6V22"/></svg>
+        Code &amp; method
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Switch to dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="hero" id="top" aria-labelledby="title">
+      <p class="eyebrow">Southwest Airlines · 439 routes shared with rivals · 2023 – 2026</p>
+      <h1 id="title">Southwest started charging for bags and seats, and kept its travelers</h1>
+      <p class="lede">Southwest began charging for checked bags on May 28, 2025, and switched to assigned seats on January 27, 2026. On the 439 routes where travelers could easily switch to another airline, they stuck with Southwest.</p>
+      <ol class="findings" id="findings"></ol>
+      <p class="takeaway bottom-line" id="bottom-line"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-share">
+      <span class="step">Findings 1 and 3</span>
+      <h2 id="h-share">Southwest's share held steady after both fee changes</h2>
+      <p class="sub">Southwest's share of travelers (passenger share) and of seats flown (seat share) on the 439 routes. The two lines move together, and both stayed level after the fees. The dip came in 2024, a year before any fee.</p>
+      <div id="share-legend"></div>
+      <div class="chart" id="share-chart"></div>
+      <p class="takeaway" id="share-takeaway"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-lf">
+      <span class="step">Finding 1</span>
+      <h2 id="h-lf">Southwest's planes stayed as full as before, compared with rivals'</h2>
+      <p class="sub">Load factor is the percentage of seats filled. Southwest's line kept pace with rivals' after the fees, a sign travelers kept booking.</p>
+      <div id="lf-legend"></div>
+      <div class="chart" id="lf-chart"></div>
+      <p class="takeaway" id="lf-takeaway"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-numbers">
+      <span class="step">Finding 2</span>
+      <h2 id="h-numbers">Travelers stayed in every period</h2>
+      <p class="sub">Change in Southwest's passenger share, in percentage points, against the same months before bag fees on the same routes. It splits into seats Southwest flew and how full its planes were. The travelers column would show switching. It stays near zero, and after assigned seats it turned positive: Southwest's planes got fuller.</p>
+      <div class="tablewrap"><table class="keytable" id="key-table"></table></div>
+      <p class="takeaway" id="routes-takeaway"></p>
+    </section>
+
+    <section class="card conclusion" aria-labelledby="h-conclusion">
+      <span class="step">Conclusion</span>
+      <h2 id="h-conclusion">The main takeaways</h2>
+      <ul class="takeaways" id="takeaways"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="h-method">
+      <details class="method">
+        <summary id="h-method">How it was measured</summary>
+        <ul class="terms">
+          <li><b>Data</b>U.S. Bureau of Transportation Statistics: passengers, seats and flights by airline, route and month (1.2M records), plus 28.4M flight records, January 2023 – August 2026.</li>
+          <li><b>Routes</b>City pairs where Southwest and a rival each flew 12+ times a month for the full year before bag fees. These 439 routes carry 86% of Southwest's passengers.</li>
+          <li><b>Comparison</b>Each month is compared with the same month on the same route in the year before bag fees, so seasons and route differences cancel out. Weighted by passengers, with 95% confidence intervals clustered by route.</li>
+          <li><b>Spirit</b>Spirit Airlines nearly stopped flying in this period, sending travelers to Southwest on its routes. Results are shown with and without those routes.</li>
+          <li><b>More detail</b>Every estimate, robustness check and route-by-route result is in the <a href="https://github.com/rishi-ps/southwest_airlines_fee_analysis" target="_blank" rel="noopener">GitHub repository</a>.</li>
+        </ul>
+      </details>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Analysis and dashboard by <a href="https://rishi-ps.github.io" target="_blank" rel="noopener">Rishi Parth</a>. Built with SQL (dbt, DuckDB) and Python (statsmodels); charts are hand-built SVG. Full method and code on <a href="https://github.com/rishi-ps/southwest_airlines_fee_analysis" target="_blank" rel="noopener">GitHub</a>.</p>
+    <p>Data: U.S. Bureau of Transportation Statistics (T-100 Domestic Segment, Marketing Carrier On-Time Performance). Independent analysis, not affiliated with Southwest Airlines.</p>
+  </div>
+</footer>
+<script>
+/*__KIT__*/
+/*__DATA__*/
+/*__PAGE__*/
+</script>
+</body>
+</html>

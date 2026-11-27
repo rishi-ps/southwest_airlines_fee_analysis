@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did Southwest lose travelers after ending free bags? | Fee change dashboard</title>
+<meta name="description" content="Analysis of Southwest Airlines' bag fees and assigned seating: no measurable loss of travelers to rivals on 439 shared routes, built from 28.4 million flight records.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23008aa0'/%3E%3Cpath d='M6 18l20-7-3 9-6-1-3 5-1-6z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f1f6f8; --surface: #ffffff; --ink: #0f1d26; --ink-2: #51626d;
+  --hair: #dee8ec; --hair-strong: #c6d5dc; --grid: #e6eef1; --axis: #b6c6ce; --shade: rgba(0,138,160,.07);
+  --accent: #008aa0; --accent-ink: #006f80; --accent-wash: #e0f1f4; --on-accent: #ffffff; --link: #006f80;
+  --c1: #008aa0; --c2: #6a4ce2; --c3: #e8702a; --ref: #8a979e; --muted-mark: #aab6bc;
+  --tip-bg: #0f1d26; --tip-ink: #f1f6f8;
+  --good: #1f9d55; --good-ink: #157a41; --good-wash: #e3f5ea;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b141c; --surface: #111b26; --ink: #e6eef3; --ink-2: #9aabb6;
+  --hair: #1f2d39; --hair-strong: #2c3d4b; --grid: #1b2833; --axis: #3a4c5a; --shade: rgba(31,163,173,.10);
+  --accent: #1fa3ad; --accent-ink: #5cc8d0; --accent-wash: #12303a; --on-accent: #06141a; --link: #5cc8d0;
+  --c1: #1fa3ad; --c2: #9887ef; --c3: #e8792f; --ref: #788893; --muted-mark: #4d5d69;
+  --tip-bg: #e6eef3; --tip-ink: #0b141c;
+  --good: #3cbf74; --good-ink: #6fd89a; --good-wash: #12301f;
+}
+/* Shared dashboard styles. Each page sets its own theme variables in :root. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--link); }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--surface); padding: 8px 12px; z-index: 10; }
+.skip:focus { left: 8px; }
+
+/* Top bar */
+.topbar { border-bottom: 1px solid var(--hair); background: var(--surface); }
+.topbar .wrap { display: flex; align-items: center; gap: 16px; min-height: 56px; flex-wrap: wrap; }
+.brand { font-weight: 650; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+.brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); display: grid; place-items: center; color: var(--on-accent); }
+.brand-mark svg { width: 16px; height: 16px; }
+.topbar nav { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
+  border: 1px solid var(--hair-strong); border-radius: 10px; background: var(--surface);
+  color: var(--ink); font: inherit; font-size: 15px; font-weight: 550; text-decoration: none; cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn svg { width: 18px; height: 18px; }
+.icon-btn { width: 40px; padding: 0; justify-content: center; }
+
+/* Hero */
+.hero { padding: 44px 0 28px; }
+.eyebrow { font-size: 14px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); margin: 0 0 10px; }
+.hero h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.015em; max-width: 22ch; }
+.hero .lede { font-size: clamp(17px, 1.6vw, 19px); color: var(--ink-2); max-width: 66ch; margin: 0; }
+.kpis { display: grid; grid-template-columns: 1.35fr repeat(3, 1fr); gap: 14px; margin-top: 28px; }
+.kpi { background: var(--surface); border: 1px solid var(--hair); border-radius: 14px; padding: 18px 18px 16px; }
+.kpi .label { font-size: 14px; color: var(--ink-2); margin: 0 0 6px; }
+.kpi .value { font-size: 34px; font-weight: 650; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+.kpi .note { font-size: 14px; color: var(--ink-2); margin: 8px 0 0; }
+.kpi.hero-kpi { background: var(--accent-wash); border-color: transparent; }
+.kpi.hero-kpi .value { font-size: clamp(48px, 6vw, 64px); color: var(--accent-ink); }
+.kpi.hero-kpi .label { color: var(--ink); font-weight: 550; }
+
+/* Sections */
+main section.card { background: var(--surface); border: 1px solid var(--hair); border-radius: 16px; padding: 26px clamp(18px, 3vw, 30px) 22px; margin: 0 0 22px; }
+.card h2 { font-size: clamp(22px, 2.4vw, 27px); line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+.card .sub { color: var(--ink-2); margin: 0 0 16px; max-width: 72ch; }
+.step { display: inline-block; font-size: 13px; font-weight: 650; color: var(--accent-ink); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 6px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.takeaway { border-left: 3px solid var(--accent); background: var(--accent-wash); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 16px 0 4px; }
+.takeaway strong { color: var(--ink); }
+.muted { color: var(--ink-2); }
+.small { font-size: 14px; }
+
+/* Controls: one row above the content they scope */
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 4px 0 14px; }
+.seg { display: inline-flex; border: 1px solid var(--hair-strong); border-radius: 10px; padding: 3px; background: var(--page); flex-wrap: wrap; }
+.seg button {
+  border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 14.5px; font-weight: 550;
+  min-height: 34px; padding: 0 12px; border-radius: 7px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--hair-strong); }
+.seg button:hover { color: var(--ink); }
+.ctl-label { font-size: 14px; color: var(--ink-2); font-weight: 550; }
+input[type="search"], select {
+  font: inherit; font-size: 15px; min-height: 40px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--hair-strong); background: var(--surface); color: var(--ink);
+}
+input[type="search"] { min-width: min(320px, 100%); }
+input[type="range"] { width: min(360px, 100%); accent-color: var(--accent); }
+
+/* Charts */
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--ink-2); font-size: 12.5px; font-family: inherit; }
+.chart .t-ink { fill: var(--ink); }
+.chart .t-strong { fill: var(--ink); font-weight: 650; }
+.chart .grid line { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.chart .axis { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+.chart .hit { fill: transparent; cursor: default; }
+.chart .hit:focus { outline: none; }
+.chart g.row:focus-visible .ring, .chart g.row.on .ring { stroke: var(--ink); }
+.chart .xhair { stroke: var(--ink-2); stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 2px 0 10px; font-size: 14px; color: var(--ink-2); padding: 0; list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.legend .key-line { width: 18px; height: 0; border-top: 2px solid; border-radius: 2px; }
+.legend .key-dash { width: 18px; height: 0; border-top: 2px dashed; }
+.legend .key-rect { width: 12px; height: 12px; border-radius: 3px; }
+.legend .key-dot { width: 10px; height: 10px; border-radius: 50%; }
+.legend .key-band { width: 18px; height: 10px; border-radius: 2px; opacity: .35; }
+
+/* Tooltip */
+.tip {
+  position: fixed; z-index: 50; pointer-events: none; opacity: 0; transition: opacity .08s;
+  background: var(--tip-bg); color: var(--tip-ink); border-radius: 10px; padding: 10px 12px;
+  font-size: 13.5px; line-height: 1.35; max-width: 300px; box-shadow: 0 6px 24px rgba(0,0,0,.18);
+}
+.tip.on { opacity: 1; }
+.tip .tt { font-weight: 650; margin-bottom: 6px; }
+.tip .tr { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.tip .tk { width: 14px; height: 0; border-top: 2px solid; flex: none; }
+.tip .tv { font-weight: 650; font-variant-numeric: tabular-nums; }
+.tip .tl { opacity: .8; }
+.tip .tn { margin-top: 6px; opacity: .8; font-size: 12.5px; }
+
+/* Data tables */
+details.tv { margin-top: 12px; border-top: 1px solid var(--hair); padding-top: 10px; }
+details.tv summary { cursor: pointer; font-size: 14px; color: var(--ink-2); font-weight: 550; min-height: 32px; display: flex; align-items: center; }
+details.tv summary:hover { color: var(--ink); }
+.tablewrap { overflow-x: auto; margin-top: 8px; }
+table.data { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.data th, table.data td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+table.data th { color: var(--ink-2); font-weight: 600; font-size: 13px; white-space: nowrap; }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Glossary / method */
+.terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; }
+.terms li { background: var(--page); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+.terms b { display: block; margin-bottom: 2px; }
+footer { color: var(--ink-2); font-size: 14px; padding: 8px 0 40px; }
+footer p { margin: 6px 0; }
+
+@media (max-width: 860px) {
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpis .hero-kpi { grid-column: 1 / -1; }
+  .grid2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .kpis { grid-template-columns: 1fr; }
+  .kpi .value { font-size: 30px; }
+  .wrap { padding: 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media print { .topbar nav, details.tv, .controls { display: none; } main section.card { break-inside: avoid; } }
+.chart g.row text, .chart text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+
+.findings { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: f; }
+.finding { background: var(--surface); border: 1px solid var(--hair); border-radius: 14px; padding: 18px; counter-increment: f; }
+.finding .value { font-size: clamp(34px, 4vw, 44px); font-weight: 650; line-height: 1.05; margin: 0 0 10px; color: var(--accent-ink); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.finding h2 { font-size: 18px; line-height: 1.3; margin: 0 0 6px; }
+.finding h2 { display: flex; gap: 8px; align-items: flex-start; }
+.finding h2::before { content: "\2713"; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--good); color: var(--on-accent); font-size: 13px; display: grid; place-items: center; margin-top: 1px; }
+.finding { border-top: 4px solid var(--good); }
+main { background: radial-gradient(ellipse 55% 460px at 80% 0, var(--good-wash), transparent) no-repeat; }
+.bottom-line { border-left-color: var(--good); background: var(--good-wash); }
+.keytable td.pos b, .keytable td.pos { color: var(--good-ink); }
+.finding p { font-size: 15px; color: var(--ink-2); margin: 0; }
+.bottom-line { margin-top: 18px; font-size: 17px; max-width: none; }
+.keytable { width: 100%; border-collapse: collapse; font-size: 15px; }
+.keytable th, .keytable td { padding: 10px 12px; border-bottom: 1px solid var(--hair); text-align: left; vertical-align: top; }
+.keytable th { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+.keytable td.num, .keytable th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.keytable td.num b { font-size: 16px; }
+.keytable .ns { color: var(--ink-2); font-size: 12.5px; display: block; font-weight: 400; }
+.keytable tr.placebo td { background: var(--page); }
+details.method { margin-top: 0; }
+details.method summary { cursor: pointer; font-size: 18px; font-weight: 650; min-height: 36px; display: flex; align-items: center; }
+@media (max-width: 860px) { .findings { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .keytable thead { display: none; }
+  .keytable tr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+  .keytable td { border: 0; padding: 2px 0; }
+  .keytable td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  .keytable td.num { text-align: left; }
+  .keytable td[data-label]::before { content: attr(data-label); display: block; color: var(--ink-2); font-size: 12.5px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Airline fee change study, back to top">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 14l18-6-2.7 8-5.3-1-2.7 4.6-.9-5.4z"/></svg></span>
+      Airline fee change study
+    </a>
+    <nav aria-label="Page links">
+      <a class="btn" href="https://github.com/rishi-ps/southwest_airlines_fee_analysis" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-6.9a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.7s-1.2-.4-3.9 1.4a13.4 13.4 0 0 0-7 0C6.3 1.8 5.1 2.2 5.1 2.2a5 5 0 0 0-.1 3.7 5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.5 6.4 6.9a3.4 3.4 0 0 0-.9 2.6V22"/></svg>
+        Code &amp; method
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Switch to dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="hero" id="top" aria-labelledby="title">
+      <p class="eyebrow">Southwest Airlines · 439 routes shared with rivals · 2023 – 2026</p>
+      <h1 id="title">Southwest started charging for bags and seats, and kept its travelers</h1>
+      <p class="lede">Southwest began charging for checked bags on May 28, 2025, and switched to assigned seats on January 27, 2026. On the 439 routes where travelers could easily switch to another airline, they stuck with Southwest.</p>
+      <ol class="findings" id="findings"></ol>
+      <p class="takeaway bottom-line" id="bottom-line"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-share">
+      <span class="step">Findings 1 and 3</span>
+      <h2 id="h-share">Southwest's share held steady after both fee changes</h2>
+      <p class="sub">Southwest's share of travelers (passenger share) and of seats flown (seat share) on the 439 routes. The two lines move together, and both stayed level after the fees. The dip came in 2024, a year before any fee.</p>
+      <div id="share-legend"></div>
+      <div class="chart" id="share-chart"></div>
+      <p class="takeaway" id="share-takeaway"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-lf">
+      <span class="step">Finding 1</span>
+      <h2 id="h-lf">Southwest's planes stayed as full as before, compared with rivals'</h2>
+      <p class="sub">Load factor is the percentage of seats filled. Southwest's line kept pace with rivals' after the fees, a sign travelers kept booking.</p>
+      <div id="lf-legend"></div>
+      <div class="chart" id="lf-chart"></div>
+      <p class="takeaway" id="lf-takeaway"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-numbers">
+      <span class="step">Finding 2</span>
+      <h2 id="h-numbers">Travelers stayed in every period</h2>
+      <p class="sub">Change in Southwest's passenger share, in percentage points, against the same months before bag fees on the same routes. It splits into seats Southwest flew and how full its planes were. The travelers column would show switching. It stays near zero, and after assigned seats it turned positive: Southwest's planes got fuller.</p>
+      <div class="tablewrap"><table class="keytable" id="key-table"></table></div>
+      <p class="takeaway" id="routes-takeaway"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-method">
+      <details class="method">
+        <summary id="h-method">How it was measured</summary>
+        <ul class="terms">
+          <li><b>Data</b>U.S. Bureau of Transportation Statistics: passengers, seats and flights by airline, route and month (1.2M records), plus 28.4M flight records, January 2023 – August 2026.</li>
+          <li><b>Routes</b>City pairs where Southwest and a rival each flew 12+ times a month for the full year before bag fees. These 439 routes carry 86% of Southwest's passengers.</li>
+          <li><b>Comparison</b>Each month is compared with the same month on the same route in the year before bag fees, so seasons and route differences cancel out. Weighted by passengers, with 95% confidence intervals clustered by route.</li>
+          <li><b>Spirit</b>Spirit Airlines nearly stopped flying in this period, sending travelers to Southwest on its routes. Results are shown with and without those routes.</li>
+          <li><b>More detail</b>Every estimate, robustness check and route-by-route result is in the <a href="https://github.com/rishi-ps/southwest_airlines_fee_analysis" target="_blank" rel="noopener">GitHub repository</a>.</li>
+        </ul>
+      </details>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Analysis and dashboard by <a href="https://rishi-ps.github.io" target="_blank" rel="noopener">Rishi Parth</a>. Built with SQL (dbt, DuckDB) and Python (statsmodels); charts are hand-built SVG. Full method and code on <a href="https://github.com/rishi-ps/southwest_airlines_fee_analysis" target="_blank" rel="noopener">GitHub</a>.</p>
+    <p>Data: U.S. Bureau of Transportation Statistics (T-100 Domestic Segment, Marketing Carrier On-Time Performance). Independent analysis, not affiliated with Southwest Airlines.</p>
+  </div>
+</footer>
+<script>
+/* Shared chart kit: plain SVG, no libraries. Text is always set with textContent. */
+const K = (() => {
+  const NS = "http://www.w3.org/2000/svg";
+
+  function h(tag, attrs = {}, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "text") e.textContent = v;
+      else if (k === "on") for (const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn);
+      else if (k === "style" && typeof v === "object") Object.assign(e.style, v);
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) if (c != null) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    return e;
+  }
+  function s(tag, attrs = {}, ...kids) {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "text") e.textContent = v;
+      else if (k === "on") for (const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn);
+      else e.setAttribute(k, v);
+    }
+    for (const c of kids.flat()) if (c != null) e.append(c);
+    return e;
+  }
+  const v = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  /* ---------- formatting ---------- */
+  const nf = (d = 0) => new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmt = {
+    num: (x, d = 0) => nf(d).format(x),
+    pct: (x, d = 0) => nf(d).format(x) + "%",
+    spct: (x, d = 0) => (x > 0 ? "+" : x < 0 ? "−" : "") + nf(d).format(Math.abs(x)) + "%",
+    spts: (x, d = 2) => (x > 0 ? "+" : x < 0 ? "−" : "") + nf(d).format(Math.abs(x)),
+    money: (x) => (Math.abs(x) >= 1e6 ? "$" + nf(2).format(x / 1e6) + "M" : Math.abs(x) >= 1e3 ? "$" + nf(0).format(x / 1e3) + "K" : "$" + nf(0).format(x)),
+    compact: (x) => (Math.abs(x) >= 1e6 ? nf(1).format(x / 1e6) + "M" : Math.abs(x) >= 1e4 ? nf(0).format(x / 1e3) + "K" : nf(0).format(x)),
+    month: (t) => new Date(t).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }),
+    monthShort: (t) => { const d = new Date(t); return d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }); },
+    day: (t) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
+    dayLong: (t) => new Date(t).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
+  };
+  const minus = (str) => String(str).replace(/^-/, "−");
+
+  /* ---------- scales & ticks ---------- */
+  function scale(d0, d1, r0, r1, log = false) {
+    if (log) { const a = Math.log(d0), b = Math.log(d1); const f = (x) => r0 + ((Math.log(x) - a) / (b - a)) * (r1 - r0); f.inv = (p) => Math.exp(a + ((p - r0) / (r1 - r0)) * (b - a)); return f; }
+    const f = (x) => r0 + ((x - d0) / (d1 - d0 || 1)) * (r1 - r0);
+    f.inv = (p) => d0 + ((p - r0) / (r1 - r0)) * (d1 - d0);
+    return f;
+  }
+  function ticks(min, max, count = 5) {
+    const span = max - min || 1;
+    const raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((st) => span / st <= count) || 10 * mag;
+    const out = [];
+    for (let t = Math.ceil(min / step - 1e-9) * step; t <= max + 1e-9; t += step) out.push(+t.toFixed(10));
+    return out;
+  }
+  function niceDomain(lo, hi, pad = 0.06) {
+    const span = hi - lo || Math.abs(hi) || 1;
+    const floor0 = lo >= 0, ceil0 = hi <= 0;
+    lo -= span * pad; hi += span * pad;
+    if (floor0) lo = Math.max(0, lo);
+    if (ceil0) hi = Math.min(0, hi);
+    const t = ticks(lo, hi, 5); const step = t.length > 1 ? t[1] - t[0] : span;
+    return [Math.floor(lo / step) * step, Math.ceil(hi / step) * step];
+  }
+
+  /* ---------- tooltip ---------- */
+  let tip;
+  function tipEl() { if (!tip) { tip = h("div", { class: "tip", "aria-hidden": "true" }); document.body.append(tip); } return tip; }
+  function showTip(x, y, { title, rows = [], note }) {
+    const t = tipEl(); t.replaceChildren();
+    if (title) t.append(h("div", { class: "tt", text: title }));
+    for (const r of rows) {
+      const row = h("div", { class: "tr" });
+      if (r.color) row.append(h("span", { class: "tk", style: { borderTopColor: r.color, borderTopStyle: r.dash ? "dashed" : "solid" } }));
+      row.append(h("span", { class: "tv", text: r.value }));
+      if (r.label) row.append(h("span", { class: "tl", text: r.label }));
+      t.append(row);
+    }
+    if (note) t.append(h("div", { class: "tn", text: note }));
+    t.classList.add("on");
+    const pad = 14, w = t.offsetWidth, hh = t.offsetHeight;
+    let left = x + pad, top = y + pad;
+    if (left + w > innerWidth - 8) left = x - w - pad;
+    if (left < 8) left = 8;
+    if (top + hh > innerHeight - 8) top = y - hh - pad;
+    t.style.left = left + "px"; t.style.top = Math.max(8, top) + "px";
+  }
+  function hideTip() { if (tip) tip.classList.remove("on"); }
+  function tipAtEl(el, content) { const r = el.getBoundingClientRect(); showTip(r.left + r.width / 2, r.top, content); }
+
+  /* ---------- registry: re-render on resize & theme change ---------- */
+  const registry = new Set();
+  function mount(el, render) {
+    const entry = { el, render, w: 0 };
+    const run = () => { entry.w = el.clientWidth; el.replaceChildren(); render(el, entry.w); };
+    entry.run = run; registry.add(entry); run();
+    new ResizeObserver(() => { if (Math.abs(el.clientWidth - entry.w) > 2) run(); }).observe(el);
+    return entry;
+  }
+  function rerenderAll() { for (const e of registry) if (e.el.isConnected) e.run(); }
+
+  /* ---------- legend, segmented control, data table ---------- */
+  function legend(items) {
+    return h("ul", { class: "legend" }, items.map((it) =>
+      h("li", {}, h("span", { class: "key-" + (it.kind || "line"), style: it.kind === "rect" || it.kind === "dot" || it.kind === "band" ? { background: it.color } : { borderTopColor: it.color } }), it.name)));
+  }
+  function seg(label, options, value, onChange) {
+    const wrap = h("div", { class: "ctl" });
+    const group = h("div", { class: "seg", role: "group", "aria-label": label });
+    const btns = options.map(([val, text]) => h("button", { type: "button", "aria-pressed": String(val === value), text, on: { click: () => { btns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn(val)))); onChange(val); } } }));
+    const btn = (val) => btns[options.findIndex((o) => o[0] === val)];
+    group.append(...btns);
+    wrap.append(h("span", { class: "ctl-label", text: label + " " }), group);
+    return wrap;
+  }
+  function dataTable(caption, cols, rows) {
+    const d = h("details", { class: "tv" }, h("summary", { text: "Show the numbers as a table" }));
+    const t = h("table", { class: "data" }, h("caption", { class: "small muted", style: { textAlign: "left", paddingBottom: "6px" }, text: caption }));
+    t.append(h("thead", {}, h("tr", {}, cols.map((c) => h("th", { class: c.num ? "num" : null, scope: "col", text: c.label })))));
+    t.append(h("tbody", {}, rows.map((r) => h("tr", {}, cols.map((c) => h("td", { class: c.num ? "num" : null, text: c.get(r) }))))));
+    d.append(h("div", { class: "tablewrap" }, t));
+    return d;
+  }
+
+  /* ---------- line chart with crosshair ---------- */
+  // opts: series [{name, color, pts:[[x,y]], band:[[x,lo,hi]], dash, width, endLabel}],
+  //       xType 'time'|'num', xLog, xFmt, xTickFmt, yFmt, yTickFmt, yDomain, zero, markers [{x,label}],
+  //       shade [{x0,x1,label}], dots [{x,y,color,label,r}], height, ariaLabel, xTicks, onHover(x)
+  function lineChart(el, opts) {
+    return mount(el, (root, W) => {
+      const H = opts.height || 300;
+      const narrow = W < 520;
+      const nLab = (opts.markers?.length || 0) + (opts.shade || []).filter((x) => x.label).length;
+      const m = { t: !nLab ? 14 : narrow ? 14 + 16 * nLab : 30, r: opts.right ?? (narrow ? 14 : 24), b: 34, l: opts.left ?? 50 };
+      let labRow = 0; // on narrow screens each label gets its own line above the plot
+      const labY = () => (narrow ? 14 + 16 * labRow++ : m.t - 10);
+      const all = opts.series.flatMap((se) => se.pts.concat((se.band || []).flatMap((b) => [[b[0], b[1]], [b[0], b[2]]])));
+      const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]).filter((y) => y != null);
+      const xd = opts.xDomain || [Math.min(...xs), Math.max(...xs)];
+      let yd = opts.yDomain || niceDomain(Math.min(...ys, opts.zero ? 0 : Infinity), Math.max(...ys, opts.zero ? 0 : -Infinity));
+      const x = scale(xd[0], xd[1], m.l, W - m.r, opts.xLog);
+      const y = scale(yd[0], yd[1], H - m.b, m.t);
+      const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": opts.ariaLabel || "" });
+      // shading
+      for (const sh of opts.shade || []) {
+        svg.append(s("rect", { x: x(sh.x0), y: m.t, width: Math.max(0, x(sh.x1) - x(sh.x0)), height: H - m.b - m.t, fill: "var(--shade)" }));
+        if (sh.label) { const cx = (x(sh.x0) + x(sh.x1)) / 2; svg.append(s("text", { x: narrow ? Math.min(Math.max(cx, m.l + 40), W - m.r - 40) : cx, y: labY(), "text-anchor": "middle", class: "t-ink", text: sh.label })); }
+      }
+      // grid + y axis
+      const g = s("g", { class: "grid" });
+      const yt = opts.yTicks || ticks(yd[0], yd[1], narrow ? 4 : 5);
+      for (const t of yt) {
+        g.append(s("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t) }));
+        svg.append(s("text", { x: m.l - 8, y: y(t) + 4, "text-anchor": "end", style: "font-variant-numeric: tabular-nums", text: (opts.yTickFmt || opts.yFmt || String)(t) }));
+      }
+      svg.prepend(g);
+      if (opts.zero && yd[0] < 0 && yd[1] > 0) svg.append(s("line", { class: "axis", x1: m.l, x2: W - m.r, y1: y(0), y2: y(0) }));
+      svg.append(s("line", { class: "axis", x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }));
+      // x ticks
+      let xt = opts.xTicks ? opts.xTicks(narrow) : ticks(xd[0], xd[1], narrow ? 4 : 7);
+      for (const t of xt) svg.append(s("text", { x: x(t), y: H - m.b + 20, "text-anchor": "middle", text: (opts.xTickFmt || opts.xFmt || String)(t) }));
+      // markers
+      for (const mk of opts.markers || []) {
+        const ly = labY(), px = x(mk.x);
+        const anchor = narrow ? (px > W * 0.55 ? "end" : "start") : mk.anchor || "start";
+        svg.append(s("line", { x1: px, x2: px, y1: ly + 4, y2: H - m.b, stroke: "var(--ink)", "stroke-width": 1, opacity: 0.55 }));
+        svg.append(s("text", { x: px + (anchor === "end" ? -6 : 6), y: ly, "text-anchor": anchor, class: "t-ink", text: mk.label }));
+      }
+      // bands then lines
+      for (const se of opts.series) if (se.band?.length) {
+        const top = se.band.map((b) => `${x(b[0])},${y(b[2])}`), bot = se.band.slice().reverse().map((b) => `${x(b[0])},${y(b[1])}`);
+        svg.append(s("polygon", { points: top.concat(bot).join(" "), fill: se.color, opacity: 0.14 }));
+      }
+      for (const se of opts.series) {
+        const segs = []; let cur = [];
+        for (const p of se.pts) { if (p[1] == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push(p); }
+        if (cur.length) segs.push(cur);
+        for (const sg of segs) svg.append(s("polyline", { points: sg.map((p) => `${x(p[0])},${y(p[1])}`).join(" "), fill: "none", stroke: se.color, "stroke-width": se.width || 2, "stroke-linejoin": "round", "stroke-linecap": "round", "stroke-dasharray": se.dash ? "5 4" : null }));
+        if (se.endLabel && !narrow) {
+          const last = se.pts.filter((p) => p[1] != null).at(-1);
+          svg.append(s("text", { x: x(last[0]) + 8, y: y(last[1]) + 4 + (se.endDy || 0), class: "t-ink", text: se.endLabel }));
+        }
+      }
+      for (const d of opts.dots || []) {
+        svg.append(s("circle", { cx: x(d.x), cy: y(d.y), r: (d.r || 5) + 2, fill: "var(--surface)" }));
+        svg.append(s("circle", { cx: x(d.x), cy: y(d.y), r: d.r || 5, fill: d.color }));
+        if (d.label) svg.append(s("text", { x: x(d.x) + (d.dx ?? 10), y: y(d.y) + (d.dy ?? -10), "text-anchor": d.anchor || "start", class: "t-strong", text: d.label }));
+      }
+      // crosshair + keyboard
+      const xsAll = [...new Set(opts.series.flatMap((se) => se.pts.map((p) => p[0])))].sort((a, b) => a - b);
+      const xh = s("line", { class: "xhair", y1: m.t, y2: H - m.b, visibility: "hidden" });
+      const hl = s("g", {});
+      svg.append(xh, hl);
+      const hit = s("rect", { class: "hit", x: m.l, y: 0, width: W - m.l - m.r, height: H, tabindex: 0, "aria-label": (opts.ariaLabel || "Chart") + ". Use left and right arrow keys to read values." });
+      svg.append(hit);
+      let idx = -1;
+      function at(i, cx, cy) {
+        idx = Math.max(0, Math.min(xsAll.length - 1, i));
+        const xv = xsAll[idx], px = x(xv);
+        xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.setAttribute("visibility", "visible");
+        hl.replaceChildren();
+        const rows = [];
+        for (const se of opts.series) {
+          const p = se.pts.find((q) => q[0] === xv); if (!p || p[1] == null) continue;
+          hl.append(s("circle", { cx: px, cy: y(p[1]), r: 6, fill: "var(--surface)" }), s("circle", { cx: px, cy: y(p[1]), r: 4, fill: se.color }));
+          const b = (se.band || []).find((q) => q[0] === xv);
+          rows.push({ color: se.color, dash: se.dash, value: (opts.yFmt || String)(p[1]), label: se.name + (b ? ` (${(opts.yFmt || String)(b[1])} to ${(opts.yFmt || String)(b[2])})` : "") });
+        }
+        const r = svg.getBoundingClientRect();
+        showTip(cx ?? r.left + (px / W) * r.width, cy ?? r.top + 20, { title: (opts.xFmt || String)(xv), rows, note: opts.tipNote?.(xv) });
+        opts.onHover?.(xv);
+      }
+      function nearest(clientX) {
+        const r = svg.getBoundingClientRect(); const px = ((clientX - r.left) / r.width) * W; const xv = x.inv(px);
+        let best = 0, bd = Infinity; xsAll.forEach((q, i) => { const d = Math.abs(q - xv); if (d < bd) { bd = d; best = i; } });
+        return best;
+      }
+      hit.addEventListener("pointermove", (e) => at(nearest(e.clientX), e.clientX, e.clientY));
+      hit.addEventListener("pointerleave", () => { xh.setAttribute("visibility", "hidden"); hl.replaceChildren(); hideTip(); });
+      hit.addEventListener("focus", () => at(idx < 0 ? xsAll.length - 1 : idx));
+      hit.addEventListener("blur", () => { xh.setAttribute("visibility", "hidden"); hl.replaceChildren(); hideTip(); });
+      hit.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); at(idx + (e.key === "ArrowRight" ? 1 : -1)); }
+      });
+      root.append(svg);
+    });
+  }
+
+  /* ---------- forest plot: estimate + confidence interval per row ---------- */
+  // opts: rows [{label, sub, est, lo, hi, color, muted, tip}], fmt, unit, xDomain, ariaLabel, zeroLabel
+  function forest(el, opts) {
+    return mount(el, (root, W) => {
+      const narrow = W < 560, rowH = narrow ? 64 : 50, m = { t: 8, r: 18, b: 30, l: 14 };
+      const H = m.t + m.b + rowH * opts.rows.length;
+      const vals = opts.rows.flatMap((r) => [r.lo ?? r.est, r.hi ?? r.est]).concat(0);
+      const xd = opts.xDomain || niceDomain(Math.min(...vals), Math.max(...vals), 0.04);
+      const x = scale(xd[0], xd[1], m.l, W - m.r);
+      const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": opts.ariaLabel || "" });
+      const g = s("g", { class: "grid" });
+      for (const t of ticks(xd[0], xd[1], W < 520 ? 4 : 6)) {
+        g.append(s("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b }));
+        svg.append(s("text", { x: x(t), y: H - m.b + 20, "text-anchor": "middle", style: "font-variant-numeric: tabular-nums", text: (opts.tickFmt || opts.fmt)(t) }));
+      }
+      svg.append(g);
+      svg.append(s("line", { x1: x(0), x2: x(0), y1: m.t, y2: H - m.b, stroke: "var(--ink)", "stroke-width": 1, opacity: 0.6 }));
+      opts.rows.forEach((r, i) => {
+        const cy = m.t + i * rowH + (narrow ? 48 : 34);
+        const col = r.muted ? "var(--muted-mark)" : r.color || "var(--c1)";
+        const row = s("g", { class: "row", tabindex: 0, role: "listitem", "aria-label": `${r.label}: ${opts.fmt(r.est)}${r.lo != null ? `, 95% interval ${opts.fmt(r.lo)} to ${opts.fmt(r.hi)}` : ""}` });
+        row.append(s("rect", { class: "hit", x: 0, y: cy - (narrow ? 44 : 30), width: W, height: rowH }));
+        row.append(s("text", { x: m.l, y: cy - (narrow ? 30 : 14), class: "t-ink", text: r.label }));
+        if (r.sub) row.append(s("text", { x: narrow ? m.l : W - m.r, y: cy - 14, "text-anchor": narrow ? "start" : "end", style: narrow ? "font-size: 11.5px" : null, text: r.sub }));
+        if (r.lo != null) row.append(s("line", { x1: x(r.lo), x2: x(r.hi), y1: cy, y2: cy, stroke: col, "stroke-width": 2.5, "stroke-linecap": "round" }));
+        row.append(s("circle", { class: "ring", cx: x(r.est), cy, r: 8, fill: "var(--surface)", stroke: "transparent", "stroke-width": 1.5 }));
+        row.append(s("circle", { cx: x(r.est), cy, r: 5.5, fill: col }));
+        const show = (ev) => { row.classList.add("on"); const c = { title: r.label, rows: [{ color: col, value: opts.fmt(r.est), label: r.lo != null ? `95% interval ${opts.fmt(r.lo)} to ${opts.fmt(r.hi)}` : "" }], note: r.tip }; ev && ev.clientX ? showTip(ev.clientX, ev.clientY, c) : tipAtEl(row, c); };
+        const hide = () => { row.classList.remove("on"); hideTip(); };
+        row.addEventListener("pointermove", show); row.addEventListener("pointerleave", hide);
+        row.addEventListener("focus", () => show()); row.addEventListener("blur", hide);
+        svg.append(row);
+      });
+      root.append(svg);
+    });
+  }
+
+  /* ---------- horizontal bars (grouped) ---------- */
+  // opts: cats [{label, values:[...], tip}], series [{name,color}], fmt, ariaLabel, max
+  function bars(el, opts) {
+    return mount(el, (root, W) => {
+      const n = opts.series.length, bh = n > 1 ? 16 : 22, gap = 2, labelH = 22;
+      const groupH = labelH + n * bh + (n - 1) * gap + 18;
+      const m = { t: 4, r: 12, b: 6, l: 0 };
+      const H = m.t + m.b + groupH * opts.cats.length;
+      const max = opts.max || Math.max(...opts.cats.flatMap((c) => c.values)) || 1;
+      const labelRoom = 76;
+      const x = scale(0, max, m.l, W - m.r - labelRoom);
+      const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": opts.ariaLabel || "" });
+      opts.cats.forEach((c, i) => {
+        const top = m.t + i * groupH;
+        svg.append(s("text", { x: 0, y: top + 15, class: "t-ink", text: c.label }));
+        c.values.forEach((val, j) => {
+          const y0 = top + labelH + j * (bh + gap), wv = Math.max(0, x(val) - x(0));
+          const r = Math.min(4, wv / 2, bh / 2);
+          const path = `M${x(0)},${y0} h${Math.max(0, wv - r)} a${r},${r} 0 0 1 ${r},${r} v${bh - 2 * r} a${r},${r} 0 0 1 ${-r},${r} h${-Math.max(0, wv - r)} z`;
+          const se = opts.series[j];
+          const grp = s("g", { class: "row", tabindex: 0, "aria-label": `${c.label}, ${se.name}: ${opts.fmt(val)}` });
+          grp.append(s("rect", { class: "hit", x: 0, y: y0 - 1, width: W, height: bh + 2 }));
+          grp.append(s("path", { d: path, fill: se.color }));
+          grp.append(s("text", { x: x(0) + wv + 6, y: y0 + bh / 2 + 4.5, class: j === n - 1 ? "t-strong" : "t-ink", text: opts.fmt(val) }));
+          const content = { title: c.label, rows: opts.series.map((ss, k) => ({ color: ss.color, value: opts.fmt(c.values[k]), label: ss.name })), note: c.tip };
+          grp.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, content));
+          grp.addEventListener("pointerleave", hideTip);
+          grp.addEventListener("focus", () => tipAtEl(grp, content)); grp.addEventListener("blur", hideTip);
+          svg.append(grp);
+        });
+      });
+      root.append(svg);
+    });
+  }
+
+  /* ---------- theme toggle ---------- */
+  function initTheme(btn) {
+    const set = (t) => { document.documentElement.setAttribute("data-theme", t); btn.setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode"); btn.setAttribute("aria-pressed", String(t === "dark")); rerenderAll(); };
+    btn.addEventListener("click", () => set(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+    set("light");
+  }
+
+  return { h, s, v, fmt, minus, scale, ticks, niceDomain, showTip, hideTip, tipAtEl, mount, rerenderAll, legend, seg, dataTable, lineChart, forest, bars, initTheme };
+})();
+
+const DATA = {"results":{"flight_records":28420370,"t100_records":1230386,"months":["2023-01-01","2026-08-01"],"overlap_routes":439,"southwest_only_routes":80,"overlap_share_of_wn_baseline_passengers":0.8600667194642344,"baseline_wn_passenger_share_pct":32.58510174223794,"baseline_wn_load_factor_pct":75.24464908087484,"baseline_rival_load_factor_pct":81.92979538112056,"estimates":[{"sample":"Overlap routes","outcome":"Passenger share","period":"Bag fees (Jun 2025 \u2013 Jan 2026)","effect_pts":0.02639621304309154,"ci_low_pts":-0.3513878431609331,"ci_high_pts":0.4041802692471161,"p_value":0.8910723022901048,"baseline_share_pct":32.58510174223794,"relative_change_pct":0.08100699900186549,"routes":439},{"sample":"Overlap routes","outcome":"Passenger share","period":"Bag fees + assigned seats (Feb \u2013 Aug 2026)","effect_pts":-0.3305814221827006,"ci_low_pts":-0.857999035844986,"ci_high_pts":0.1968361914795849,"p_value":0.2192543152774198,"baseline_share_pct":32.58510174223794,"relative_change_pct":-1.014517078380607,"routes":439},{"sample":"Overlap routes","outcome":"Passenger share","period":"All months since bag fees (Jun 2025 \u2013 Aug 2026)","effect_pts":-0.13836269552265867,"ci_low_pts":-0.5528251004830304,"ci_high_pts":0.27609970943771295,"p_value":0.512905908170334,"baseline_share_pct":32.58510174223794,"relative_change_pct":-0.42461949825158335,"routes":439},{"sample":"Overlap routes","outcome":"Seat share (capacity)","period":"Bag fees (Jun 2025 \u2013 Jan 2026)","effect_pts":0.0690621382296732,"ci_low_pts":-0.3195897557784418,"ci_high_pts":0.4577140322377883,"p_value":0.7276258369832654,"baseline_share_pct":32.58510174223794,"relative_change_pct":NaN,"routes":439},{"sample":"Overlap routes","outcome":"Seat share (capacity)","period":"Bag fees + assigned seats (Feb \u2013 Aug 2026)","effect_pts":-0.5571135080519605,"ci_low_pts":-1.0885941762312612,"ci_high_pts":-0.025632839872659786,"p_value":0.039924514071997506,"baseline_share_pct":32.58510174223794,"relative_change_pct":NaN,"routes":439},{"sample":"Overlap routes","outcome":"Seat share (capacity)","period":"All months since bag fees (Jun 2025 \u2013 Aug 2026)","effect_pts":-0.21994200620800414,"ci_low_pts":-0.6342356951937048,"ci_high_pts":0.19435168277769652,"p_value":0.29809225428906394,"baseline_share_pct":32.58510174223794,"relative_change_pct":NaN,"routes":439},{"sample":"Overlap routes","outcome":"Passenger minus seat share (demand)","period":"Bag fees (Jun 2025 \u2013 Jan 2026)","effect_pts":-0.04266592518658173,"ci_low_pts":-0.18028546660739211,"ci_high_pts":0.09495361623422865,"p_value":0.5434162618932254,"baseline_share_pct":32.58510174223794,"relative_change_pct":NaN,"routes":439},{"sample":"Overlap routes","outcome":"Passenger minus seat share (demand)","period":"Bag fees + assigned seats (Feb \u2013 Aug 2026)","effect_pts":0.2265320858692603,"ci_low_pts":0.10074554661502252,"ci_high_pts":0.3523186251234981,"p_value":0.0004158543970440012,"baseline_share_pct":32.58510174223794,"relative_change_pct":NaN,"routes":439},{"sample":"Overlap routes","outcome":"Passenger minus seat share (demand)","period":"All months since bag fees (Jun 2025 \u2013 Aug 2026)","effect_pts":0.0815793106853454,"ci_low_pts":-0.03320088192303789,"ci_high_pts":0.1963595032937287,"p_value":0.16360229614642785,"baseline_share_pct":32.58510174223794,"relative_change_pct":NaN,"routes":439}],"placebo":[{"sample":"Placebo: Jun 2024 \u2013 May 2025 vs. year before","outcome":"Passenger share","period":"fake_post","effect_pts":-1.5966584869939575,"ci_low_pts":-2.092359408570235,"ci_high_pts":-1.1009575654176798,"p_value":2.7335392148820254e-10,"baseline_share_pct":34.226029275104494,"relative_change_pct":-4.6650415511545855,"routes":439},{"sample":"Placebo: Jun 2024 \u2013 May 2025 vs. year before","outcome":"Seat share (capacity)","period":"fake_post","effect_pts":-1.6848262594856735,"ci_low_pts":-2.2150445088698185,"ci_high_pts":-1.1546080101015286,"p_value":4.72084846929147e-10,"baseline_share_pct":34.226029275104494,"relative_change_pct":NaN,"routes":439},{"sample":"Placebo: Jun 2024 \u2013 May 2025 vs. year before","outcome":"Passenger minus seat share (demand)","period":"fake_post","effect_pts":0.08816777249171656,"ci_low_pts":-0.03931781687337124,"ci_high_pts":0.21565336185680437,"p_value":0.17525301980284302,"baseline_share_pct":34.226029275104494,"relative_change_pct":NaN,"routes":439}],"robustness":[{"sample":"Excluding routes Spirit flew in the baseline year","outcome":"Passenger share","period":"All months since bag fees (Jun 2025 \u2013 Aug 2026)","effect_pts":-1.0674239118946862,"ci_low_pts":-1.4794111059678503,"ci_high_pts":-0.6554367178215218,"p_value":3.8103965994839395e-07,"baseline_share_pct":35.57106325524527,"relative_change_pct":-3.00082093198967,"routes":241},{"sample":"Excluding routes Spirit flew in the baseline year","outcome":"Passenger minus seat share (demand)","period":"All months since bag fees (Jun 2025 \u2013 Aug 2026)","effect_pts":-0.07367423589129436,"ci_low_pts":-0.28472229422516315,"ci_high_pts":0.13737382244257443,"p_value":0.4938416400901452,"baseline_share_pct":35.57106325524527,"relative_change_pct":NaN,"routes":241},{"sample":"Excluding July (2024 baseline hit by the CrowdStrike outage)","outcome":"Passenger share","period":"All months since bag fees (Jun 2025 \u2013 Aug 2026)","effect_pts":0.01212034826231535,"ci_low_pts":-0.40069025359794685,"ci_high_pts":0.4249309501225776,"p_value":0.954109716662814,"baseline_share_pct":32.39533772217076,"relative_change_pct":0.037413866051534975,"routes":439},{"sample":"Excluding July (2024 baseline hit by the CrowdStrike outage)","outcome":"Passenger minus seat share (demand)","period":"All months since bag fees (Jun 2025 \u2013 Aug 2026)","effect_pts":0.12893019103738493,"ci_low_pts":0.012637108235379557,"ci_high_pts":0.24522327383939027,"p_value":0.02978141396393298,"baseline_share_pct":32.39533772217076,"relative_change_pct":NaN,"routes":439},{"sample":"Unweighted (every route counts equally)","outcome":"Passenger share","period":"All months since bag fees (Jun 2025 \u2013 Aug 2026)","effect_pts":-0.29788644794854097,"ci_low_pts":-0.8391036307918759,"ci_high_pts":0.24333073489479404,"p_value":0.2806832047104495,"baseline_share_pct":32.58510174223794,"relative_change_pct":-0.9141798921020714,"routes":439},{"sample":"Unweighted (every route counts equally)","outcome":"Passenger minus seat share (demand)","period":"All months since bag fees (Jun 2025 \u2013 Aug 2026)","effect_pts":-0.056433033051304864,"ci_low_pts":-0.1704002457491963,"ci_high_pts":0.057534179646586574,"p_value":0.3317817411920184,"baseline_share_pct":32.58510174223794,"relative_change_pct":NaN,"routes":439},{"sample":"Southwest load factor: overlap vs. Southwest-only routes","outcome":"Southwest load factor","period":"All months since bag fees (Jun 2025 \u2013 Aug 2026)","effect_pts":2.069734158403817,"ci_low_pts":1.091407559898932,"ci_high_pts":3.048060756908703,"p_value":3.375243166095873e-05,"baseline_share_pct":NaN,"relative_change_pct":NaN,"routes":519}],"implied_passengers_from_share_change_m":-0.7566472937606775,"implied_passengers_from_demand_part_m":0.44612288322194155,"market_passengers_post_m":546.857873,"wn_passengers_change_matched_months_pct":-3.582939721367906,"wn_national_share_baseline_pct":19.623178270316792,"wn_national_share_post_pct":19.625928981226203,"routes_share_down_1pt_plus":189,"routes_share_down_1pt_plus_mostly_capacity":161,"routes_share_down_1pt_plus_mostly_demand":28,"complaints_available":false},"main":[{"outcome":"share","est":0.03,"lo":-0.35,"hi":0.4,"p":0.8910723022901048,"period":"Bag fees (Jun 2025 \u2013 Jan 2026)","baseline":32.6},{"outcome":"share","est":-0.33,"lo":-0.86,"hi":0.2,"p":0.2192543152774198,"period":"Bag fees + assigned seats (Feb \u2013 Aug 2026)","baseline":32.6},{"outcome":"share","est":-0.14,"lo":-0.55,"hi":0.28,"p":0.512905908170334,"period":"All months since bag fees (Jun 2025 \u2013 Aug 2026)","baseline":32.6},{"outcome":"capacity","est":0.07,"lo":-0.32,"hi":0.46,"p":0.7276258369832654,"period":"Bag fees (Jun 2025 \u2013 Jan 2026)","baseline":32.6},{"outcome":"capacity","est":-0.56,"lo":-1.09,"hi":-0.03,"p":0.039924514071997506,"period":"Bag fees + assigned seats (Feb \u2013 Aug 2026)","baseline":32.6},{"outcome":"capacity","est":-0.22,"lo":-0.63,"hi":0.19,"p":0.29809225428906394,"period":"All months since bag fees (Jun 2025 \u2013 Aug 2026)","baseline":32.6},{"outcome":"demand","est":-0.04,"lo":-0.18,"hi":0.09,"p":0.5434162618932254,"period":"Bag fees (Jun 2025 \u2013 Jan 2026)","baseline":32.6},{"outcome":"demand","est":0.23,"lo":0.1,"hi":0.35,"p":0.0004158543970440012,"period":"Bag fees + assigned seats (Feb \u2013 Aug 2026)","baseline":32.6},{"outcome":"demand","est":0.08,"lo":-0.03,"hi":0.2,"p":0.16360229614642785,"period":"All months since bag fees (Jun 2025 \u2013 Aug 2026)","baseline":32.6}],"placebo":[{"outcome":"share","est":-1.6,"lo":-2.09,"hi":-1.1,"p":2.7335392148820254e-10},{"outcome":"capacity","est":-1.68,"lo":-2.22,"hi":-1.15,"p":4.72084846929147e-10},{"outcome":"demand","est":0.09,"lo":-0.04,"hi":0.22,"p":0.17525301980284302}],"robustness":[{"outcome":"share","est":-1.07,"lo":-1.48,"hi":-0.66,"p":3.8103965994839395e-07,"sample":"Excluding routes Spirit flew in the baseline year","routes":241,"baseline":35.6},{"outcome":"demand","est":-0.07,"lo":-0.28,"hi":0.14,"p":0.4938416400901452,"sample":"Excluding routes Spirit flew in the baseline year","routes":241,"baseline":35.6},{"outcome":"share","est":0.01,"lo":-0.4,"hi":0.42,"p":0.954109716662814,"sample":"Excluding July (2024 baseline hit by the CrowdStrike outage)","routes":439,"baseline":32.4},{"outcome":"demand","est":0.13,"lo":0.01,"hi":0.25,"p":0.02978141396393298,"sample":"Excluding July (2024 baseline hit by the CrowdStrike outage)","routes":439,"baseline":32.4},{"outcome":"share","est":-0.3,"lo":-0.84,"hi":0.24,"p":0.2806832047104495,"sample":"Unweighted (every route counts equally)","routes":439,"baseline":32.6},{"outcome":"demand","est":-0.06,"lo":-0.17,"hi":0.06,"p":0.3317817411920184,"sample":"Unweighted (every route counts equally)","routes":439,"baseline":32.6}],"monthly":[{"month":"2023-01-01","share":32.73,"seat_share":35.28,"lf":68.25,"rival_lf":76.44,"pax":10347044,"seats":15160563,"rival_pax":21262811,"rival_seats":27815405},{"month":"2023-02-01","share":32.99,"seat_share":34.67,"lf":73.13,"rival_lf":78.85,"pax":10097350,"seats":13808293,"rival_pax":20513288,"rival_seats":26014115},{"month":"2023-03-01","share":33.27,"seat_share":35.18,"lf":77.12,"rival_lf":83.92,"pax":12413212,"seats":16095894,"rival_pax":24892089,"rival_seats":29662543},{"month":"2023-04-01","share":33.87,"seat_share":35.65,"lf":78.3,"rival_lf":84.68,"pax":12340035,"seats":15759123,"rival_pax":24091102,"rival_seats":28449443},{"month":"2023-05-01","share":34.23,"seat_share":36.22,"lf":78.28,"rival_lf":85.41,"pax":13223202,"seats":16891175,"rival_pax":25403426,"rival_seats":29741656},{"month":"2023-06-01","share":34.93,"seat_share":36.67,"lf":81.14,"rival_lf":87.52,"pax":13343476,"seats":16445418,"rival_pax":24861823,"rival_seats":28407069},{"month":"2023-07-01","share":34.96,"seat_share":37.13,"lf":79.64,"rival_lf":87.51,"pax":13754203,"seats":17271206,"rival_pax":25589927,"rival_seats":29243912},{"month":"2023-08-01","share":33.93,"seat_share":36.29,"lf":73.87,"rival_lf":81.93,"pax":12675847,"seats":17160713,"rival_pax":24677548,"rival_seats":30121562},{"month":"2023-09-01","share":34.32,"seat_share":35.75,"lf":76.6,"rival_lf":81.59,"pax":12377384,"seats":16159301,"rival_pax":23691911,"rival_seats":29037574},{"month":"2023-10-01","share":34.43,"seat_share":36.39,"lf":77.11,"rival_lf":83.99,"pax":13585008,"seats":17618759,"rival_pax":25869819,"rival_seats":30800653},{"month":"2023-11-01","share":34.26,"seat_share":36.87,"lf":74.64,"rival_lf":83.65,"pax":12585500,"seats":16862250,"rival_pax":24154863,"rival_seats":28874983},{"month":"2023-12-01","share":34.85,"seat_share":37.89,"lf":72.42,"rival_lf":82.6,"pax":12701991,"seats":17538798,"rival_pax":23749306,"rival_seats":28751716},{"month":"2024-01-01","share":34.01,"seat_share":36.67,"lf":70.19,"rival_lf":78.85,"pax":10847942,"seats":15454678,"rival_pax":21045672,"rival_seats":26691181},{"month":"2024-02-01","share":33.34,"seat_share":35.12,"lf":74.63,"rival_lf":80.76,"pax":10777490,"seats":14440797,"rival_pax":21545251,"rival_seats":26677562},{"month":"2024-03-01","share":34.2,"seat_share":35.77,"lf":78.83,"rival_lf":84.46,"pax":13234375,"seats":16788699,"rival_pax":25465349,"rival_seats":30150716},{"month":"2024-04-01","share":33.73,"seat_share":35.5,"lf":77.01,"rival_lf":83.28,"pax":12648660,"seats":16424536,"rival_pax":24850763,"rival_seats":29838622},{"month":"2024-05-01","share":33.61,"seat_share":34.92,"lf":80.74,"rival_lf":85.58,"pax":13507378,"seats":16729920,"rival_pax":26679644,"rival_seats":31174752},{"month":"2024-06-01","share":34.11,"seat_share":35.53,"lf":81.47,"rival_lf":86.73,"pax":13686711,"seats":16799254,"rival_pax":26435750,"rival_seats":30480351},{"month":"2024-07-01","share":34.45,"seat_share":35.89,"lf":81.2,"rival_lf":86.5,"pax":14060173,"seats":17314495,"rival_pax":26756964,"rival_seats":30931160},{"month":"2024-08-01","share":32.18,"seat_share":34.16,"lf":76.34,"rival_lf":83.48,"pax":12379256,"seats":16215981,"rival_pax":26093610,"rival_seats":31256925},{"month":"2024-09-01","share":32.37,"seat_share":34.06,"lf":74.82,"rival_lf":80.72,"pax":11633602,"seats":15548288,"rival_pax":24301522,"rival_seats":30105870},{"month":"2024-10-01","share":32.13,"seat_share":33.75,"lf":76.4,"rival_lf":82.23,"pax":12448060,"seats":16292220,"rival_pax":26295764,"rival_seats":31976755},{"month":"2024-11-01","share":32.29,"seat_share":34.13,"lf":74.34,"rival_lf":80.78,"pax":11618220,"seats":15629538,"rival_pax":24363789,"rival_seats":30161047},{"month":"2024-12-01","share":32.8,"seat_share":34.89,"lf":76.74,"rival_lf":84.27,"pax":12385348,"seats":16138581,"rival_pax":25377270,"rival_seats":30112832},{"month":"2025-01-01","share":30.83,"seat_share":33.87,"lf":67.55,"rival_lf":77.63,"pax":9671811,"seats":14318298,"rival_pax":21700427,"rival_seats":27954824},{"month":"2025-02-01","share":31.41,"seat_share":34.18,"lf":68.65,"rival_lf":77.83,"pax":9460976,"seats":13781139,"rival_pax":20658306,"rival_seats":26542787},{"month":"2025-03-01","share":32.54,"seat_share":34.55,"lf":73.45,"rival_lf":80.38,"pax":12128343,"seats":16513236,"rival_pax":25148544,"rival_seats":31288719},{"month":"2025-04-01","share":32.64,"seat_share":34.55,"lf":72.9,"rival_lf":79.44,"pax":11731395,"seats":16092216,"rival_pax":24214178,"rival_seats":30480999},{"month":"2025-05-01","share":32.5,"seat_share":34.09,"lf":76.5,"rival_lf":82.18,"pax":12576129,"seats":16440141,"rival_pax":26118520,"rival_seats":31780338},{"month":"2025-06-01","share":32.9,"seat_share":35.0,"lf":77.17,"rival_lf":84.76,"pax":12826291,"seats":16620243,"rival_pax":26160701,"rival_seats":30865609},{"month":"2025-07-01","share":32.92,"seat_share":35.19,"lf":77.0,"rival_lf":85.21,"pax":13084461,"seats":16992120,"rival_pax":26660864,"rival_seats":31288724},{"month":"2025-08-01","share":32.4,"seat_share":33.9,"lf":77.28,"rival_lf":82.67,"pax":12162590,"seats":15738825,"rival_pax":25375824,"rival_seats":30694328},{"month":"2025-09-01","share":32.93,"seat_share":34.14,"lf":76.15,"rival_lf":80.43,"pax":11613779,"seats":15250310,"rival_pax":23656851,"rival_seats":29413267},{"month":"2025-10-01","share":33.3,"seat_share":34.39,"lf":78.15,"rival_lf":82.06,"pax":12977838,"seats":16606844,"rival_pax":25996693,"rival_seats":31679542},{"month":"2025-11-01","share":32.53,"seat_share":34.28,"lf":72.4,"rival_lf":78.32,"pax":11137297,"seats":15383429,"rival_pax":23097419,"rival_seats":29492376},{"month":"2025-12-01","share":32.91,"seat_share":35.06,"lf":74.08,"rival_lf":81.53,"pax":11959727,"seats":16144605,"rival_pax":24383842,"rival_seats":29907872},{"month":"2026-01-01","share":30.83,"seat_share":33.85,"lf":67.17,"rival_lf":77.1,"pax":9438084,"seats":14050794,"rival_pax":21173770,"rival_seats":27461281},{"month":"2026-02-01","share":31.19,"seat_share":33.75,"lf":70.56,"rival_lf":79.31,"pax":9587013,"seats":13587295,"rival_pax":21148784,"rival_seats":26667404},{"month":"2026-03-01","share":31.92,"seat_share":33.93,"lf":74.93,"rival_lf":82.07,"pax":12005464,"seats":16022471,"rival_pax":25605176,"rival_seats":31200650},{"month":"2026-04-01","share":31.78,"seat_share":33.63,"lf":72.38,"rival_lf":78.72,"pax":11368241,"seats":15707045,"rival_pax":24408046,"rival_seats":31004816},{"month":"2026-05-01","share":32.71,"seat_share":33.92,"lf":77.18,"rival_lf":81.48,"pax":12425490,"seats":16100280,"rival_pax":25559634,"rival_seats":31367964},{"month":"2026-06-01","share":33.11,"seat_share":34.44,"lf":79.33,"rival_lf":84.18,"pax":12643944,"seats":15937938,"rival_pax":25539940,"rival_seats":30339072},{"month":"2026-07-01","share":32.58,"seat_share":34.42,"lf":77.19,"rival_lf":83.82,"pax":12656330,"seats":16396753,"rival_pax":26191937,"rival_seats":31247114},{"month":"2026-08-01","share":31.74,"seat_share":33.26,"lf":74.31,"rival_lf":79.65,"pax":11430368,"seats":15382315,"rival_pax":24581475,"rival_seats":30860417}]};
+/* Page logic for the airline fee change dashboard. All numbers come from DATA (built by src/07_build_dashboard.py). */
+(() => {
+  const { h, fmt } = K;
+  const $ = (id) => document.getElementById(id);
+  const R = DATA.results;
+  const pts = (x, d = 2) => fmt.spts(x, d) + " pts";
+  const sig = (e) => e.lo > 0 || e.hi < 0;
+  const T = (m) => Date.parse(m + "T00:00:00Z");
+  const markers = [{ x: T("2025-06-01"), label: "Bag fees", anchor: "end" }, { x: T("2026-02-01"), label: "Assigned seats", anchor: "end" }];
+  const shade = [{ x0: T("2024-06-01"), x1: T("2025-05-01") + 15 * 864e5, label: "Year before fees" }];
+  const yearTicks = () => ["2023-01-01", "2024-01-01", "2025-01-01", "2026-01-01"].map(T);
+  K.initTheme($("theme"));
+
+  const find = (list, outcome, start) => list.find((e) => e.outcome === outcome && (!start || (e.period || e.sample).startsWith(start)));
+  const main = (outcome, start) => find(DATA.main, outcome, start);
+  const placebo = (outcome) => find(DATA.placebo, outcome);
+  const spirit = (outcome) => DATA.robustness.find((e) => e.outcome === outcome && e.sample.startsWith("Excluding routes Spirit"));
+  const allShare = main("share", "All months");
+
+  // Average of a monthly field over a range of months, or a ratio of two summed fields.
+  const M = DATA.monthly, mx = M.map((m) => T(m.month));
+  const within = (a, b) => M.filter((m) => m.month >= a && m.month <= b);
+  const mean = (a, b, k) => { const r = within(a, b); return r.reduce((x, m) => x + m[k], 0) / r.length; };
+  const ratio = (a, b, num, den) => { const r = within(a, b); return (r.reduce((x, m) => x + m[num], 0) / r.reduce((x, m) => x + m[den], 0)) * 100; };
+  const Y0 = ["2023-06-01", "2024-05-01"], Y1 = ["2024-06-01", "2025-05-01"], Y2 = ["2025-06-01", "2026-05-01"];
+
+  /* ---------- Findings ---------- */
+  const finding = (value, title, text) => h("li", { class: "finding" }, h("p", { class: "value", text: value }), h("h2", { text: title }), h("p", { text: text }));
+  $("findings").append(
+    finding(fmt.pct(allShare.baseline, 1), "Travelers stayed with Southwest",
+      `Southwest's passenger share on shared routes held steady through the 15 months after bag fees. The change, ${pts(allShare.est)}, is too small to tell apart from zero.`),
+    finding(`${R.routes_share_down_1pt_plus_mostly_capacity} of ${R.routes_share_down_1pt_plus}`, "Where share dipped, it wasn't travelers leaving",
+      `Of the routes where Southwest lost 1 point or more of share, most were routes where it chose to fly fewer seats, not routes where its planes emptied out.`),
+    finding("2024", "The fees weren't the cause",
+      `Southwest's ${fmt.num(Math.abs(placebo("share").est), 1)}-point dip in share happened in 2024, a full year before any fee, as it trimmed seats.`),
+  );
+  $("bottom-line").append(h("strong", { text: "Bottom line: " }),
+    "Southwest added bag and seat fees and kept its travelers. Its share tracks the seats it chooses to fly, so it stays in control of its own share.");
+
+  /* ---------- Share vs seat share ---------- */
+  $("share-legend").append(K.legend([{ name: "Seat share", color: "var(--c2)" }, { name: "Passenger share", color: "var(--c1)" }]));
+  K.lineChart($("share-chart"), {
+    ariaLabel: "Southwest's monthly passenger share and seat share on 439 shared routes, January 2023 to August 2026. Both fell during 2024 and were flat after the fees.",
+    height: 300, series: [
+      { name: "Seat share", color: "var(--c2)", pts: M.map((m, i) => [mx[i], m.seat_share]) },
+      { name: "Passenger share", color: "var(--c1)", pts: M.map((m, i) => [mx[i], m.share]) },
+    ],
+    markers, shade, xFmt: fmt.month, xTickFmt: fmt.monthShort, xTicks: yearTicks, yFmt: (y) => fmt.pct(y, 1), yTickFmt: (y) => y + "%",
+  });
+  const sh = [Y0, Y1, Y2].map(([a, b]) => mean(a, b, "share"));
+  $("share-takeaway").append(h("strong", { text: "Steady through both fee changes. " }),
+    `Average passenger share: ${fmt.pct(sh[0], 1)} from mid-2023 to mid-2024, ${fmt.pct(sh[1], 1)} in the year before bag fees, and ${fmt.pct(sh[2], 1)} in the year after. The 2024 dip came before any fee, and share has held level since.`);
+
+  /* ---------- Load factors ---------- */
+  $("lf-legend").append(K.legend([{ name: "Rivals", color: "var(--ref)", kind: "dash" }, { name: "Southwest", color: "var(--c1)" }]));
+  K.lineChart($("lf-chart"), {
+    ariaLabel: "Monthly load factor on the 439 shared routes, Southwest vs rivals. The gap stayed about the same after the fees.",
+    height: 280, series: [
+      { name: "Rivals", color: "var(--ref)", dash: true, pts: M.map((m, i) => [mx[i], m.rival_lf]) },
+      { name: "Southwest", color: "var(--c1)", pts: M.map((m, i) => [mx[i], m.lf]) },
+    ],
+    markers, shade, xFmt: fmt.month, xTickFmt: fmt.monthShort, xTicks: yearTicks, yFmt: (y) => fmt.pct(y, 1), yTickFmt: (y) => y + "%",
+    tipNote: (x) => { const m = M[mx.indexOf(x)]; return `Gap: ${fmt.num(m.rival_lf - m.lf, 1)} points`; },
+  });
+  const pre = [ratio(...Y1, "pax", "seats"), ratio(...Y1, "rival_pax", "rival_seats")];
+  const post = [ratio(...Y2, "pax", "seats"), ratio(...Y2, "rival_pax", "rival_seats")];
+  $("lf-takeaway").append(h("strong", { text: "Planes stayed full. " }),
+    `Southwest filled ${fmt.pct(pre[0], 1)} of seats vs. rivals' ${fmt.pct(pre[1], 1)} in the year before bag fees, and ${fmt.pct(post[0], 1)} vs. ${fmt.pct(post[1], 1)} in the year after.`);
+
+  /* ---------- Key numbers ---------- */
+  const cell = (e, label, strong) => {
+    if (!e) return h("td", { class: "num", "data-label": label, text: "–" });
+    const v = strong ? h("b", { text: fmt.spts(e.est, 2) }) : fmt.spts(e.est, 2);
+    return h("td", { class: "num" + (label === "Travelers" && sig(e) && e.est > 0 ? " pos" : ""), "data-label": label }, v, h("span", { class: "ns", text: sig(e) ? "significant" : "not significant" }));
+  };
+  const lines = [
+    ["All 15 months after bag fees", main("share", "All months"), main("capacity", "All months"), main("demand", "All months")],
+    ["Bag fees only (Jun 2025 – Jan 2026)", main("share", "Bag fees ("), main("capacity", "Bag fees ("), main("demand", "Bag fees (")],
+    ["Bag fees + assigned seats (Feb – Aug 2026)", main("share", "Bag fees + assigned"), main("capacity", "Bag fees + assigned"), main("demand", "Bag fees + assigned")],
+    [`Leaving out the routes Spirit flew`, spirit("share"), null, spirit("demand")],
+    ["For comparison: the year before any fee (2024)", placebo("share"), placebo("capacity"), placebo("demand"), "placebo"],
+  ];
+  // Seat part for the Spirit row is passenger share minus the demand part (the identity holds exactly).
+  const sp = lines[3]; if (sp[1] && sp[3]) sp[2] = { est: sp[1].est - sp[3].est, derived: true };
+  $("key-table").append(
+    h("thead", {}, h("tr", {}, ["Period", "Change in passenger share", "From seats flown", "From travelers leaving or joining"].map((t, i) => h("th", { scope: "col", class: i ? "num" : null, text: t })))),
+    h("tbody", {}, lines.map(([label, share, cap, dem, cls]) => h("tr", { class: cls || null },
+      h("td", { text: label }), cell(share, "Share", true),
+      cap && cap.derived ? h("td", { class: "num", "data-label": "Seats", text: fmt.spts(cap.est, 2) }) : cell(cap, "Seats"),
+      cell(dem, "Travelers")))));
+  $("routes-takeaway").append(h("strong", { text: "Travelers didn't leave anywhere. " }),
+    `Even leaving out Spirit's routes, where Spirit's collapse sent travelers Southwest's way, the travelers part is ${pts(spirit("demand").est)}, effectively zero. Where share moved, it followed the seats Southwest chose to fly.`);
+})();
+
+</script>
+</body>
+</html>
