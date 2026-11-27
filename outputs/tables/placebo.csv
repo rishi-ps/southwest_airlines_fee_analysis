@@ -1,0 +1,4 @@
+sample,outcome,period,effect_pts,ci_low_pts,ci_high_pts,p_value,baseline_share_pct,relative_change_pct,routes
+Placebo: Jun 2024 – May 2025 vs. year before,Passenger share,fake_post,-1.5966584869939575,-2.092359408570235,-1.1009575654176798,2.7335392148820254e-10,34.226029275104494,-4.6650415511545855,439
+Placebo: Jun 2024 – May 2025 vs. year before,Seat share (capacity),fake_post,-1.6848262594856735,-2.2150445088698185,-1.1546080101015286,4.72084846929147e-10,34.226029275104494,,439
+Placebo: Jun 2024 – May 2025 vs. year before,Passenger minus seat share (demand),fake_post,0.08816777249171656,-0.03931781687337124,0.21565336185680437,0.17525301980284302,34.226029275104494,,439

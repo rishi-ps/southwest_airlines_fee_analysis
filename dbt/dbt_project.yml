@@ -1,0 +1,41 @@
+name: southwest_fees
+version: "1.0.0"
+config-version: 2
+profile: southwest_fees
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Policy dates (Southwest press releases)
+  bag_fee_start: "2025-05-28"         # checked-bag fees and Basic fares, for tickets bought from this date
+  assigned_seating_start: "2026-01-27" # first flights with assigned seats
+  # Routes are classified using the 12 months before bag fees
+  baseline_start: "2024-06-01"
+  baseline_end: "2025-05-01"
+  # A carrier "serves" a route in a month at this many departures (about 3 a week)
+  min_monthly_departures: 12
+
+# Local DuckDB only: expose the raw files as views in a `raw` schema, so the same
+# `source('raw', ...)` calls work on DuckDB and on BigQuery (where they are loaded tables).
+on-run-start:
+  - "{{ register_raw_files() }}"
+
+models:
+  southwest_fees:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
+
+seeds:
+  southwest_fees:
+    carriers:
+      +column_types:
+        carrier_code: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"

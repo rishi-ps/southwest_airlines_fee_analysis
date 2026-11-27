@@ -1,0 +1,30 @@
+version: 2
+models:
+  - name: stg_flights
+    description: One row per scheduled domestic flight, labeled with the brand it was sold under.
+    columns:
+      - name: marketing_carrier
+        data_tests: [not_null]
+      - name: is_cancelled
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+  - name: stg_t100_segments
+    description: Scheduled domestic passenger service by carrier, airport pair and month.
+    columns:
+      - name: month_start
+        data_tests: [not_null]
+      - name: passengers
+        data_tests:
+          - at_least:
+              arguments: {min_value: 0}
+  - name: stg_t100_carrier_month
+    columns:
+      - name: carrier_code
+        data_tests: [not_null]
+  - name: stg_complaints
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [month_start, carrier_code]}

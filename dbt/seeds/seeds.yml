@@ -1,0 +1,20 @@
+version: 2
+seeds:
+  - name: carriers
+    description: >
+      Airlines in the data. `default_brand` is the airline a regional carrier flies for when
+      the flight data can't tell (SkyWest and Republic fly for several brands, so they are
+      always split using the flight data).
+    columns:
+      - name: carrier_code
+        data_tests: [unique, not_null]
+      - name: carrier_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Southwest, Legacy, Low-cost, Ultra-low-cost, Regional]
+  - name: leisure_markets
+    description: City markets where most traffic is leisure travel (Florida, Las Vegas, Hawaii and similar).
+    columns:
+      - name: city_market_id
+        data_tests: [unique, not_null]

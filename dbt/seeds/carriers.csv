@@ -1,0 +1,26 @@
+carrier_code,carrier_name,carrier_type,default_brand
+WN,Southwest,Southwest,WN
+AA,American,Legacy,AA
+DL,Delta,Legacy,DL
+UA,United,Legacy,UA
+AS,Alaska,Legacy,AS
+HA,Hawaiian,Legacy,HA
+B6,JetBlue,Low-cost,B6
+NK,Spirit,Ultra-low-cost,NK
+F9,Frontier,Ultra-low-cost,F9
+G4,Allegiant,Ultra-low-cost,G4
+SY,Sun Country,Ultra-low-cost,SY
+MX,Breeze,Ultra-low-cost,MX
+XP,Avelo,Ultra-low-cost,XP
+OO,SkyWest,Regional,
+YX,Republic,Regional,
+MQ,Envoy,Regional,AA
+9E,Endeavor,Regional,DL
+OH,PSA,Regional,AA
+QX,Horizon,Regional,AS
+PT,Piedmont,Regional,AA
+YV,Mesa,Regional,UA
+C5,CommutAir,Regional,UA
+G7,GoJet,Regional,UA
+ZW,Air Wisconsin,Regional,AA
+CP,Compass,Regional,DL

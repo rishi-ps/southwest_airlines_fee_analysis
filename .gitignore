@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+data/raw/ontime/
+data/raw/t100/
+data/raw/atcr/
+data/*.duckdb
+data/*.duckdb.wal
+data/download.log
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+# Personal file, not part of the project
+Rishi_CV.pdf
+# dbt's local anonymous user id
+dbt/.user.yml

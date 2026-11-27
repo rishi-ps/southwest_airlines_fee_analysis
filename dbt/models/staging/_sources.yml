@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: >
+      Raw public files. On DuckDB these are views over data/raw (see macros/register_raw_files.sql);
+      on BigQuery they are tables in the `raw` dataset loaded by src/load_bigquery.py.
+    tables:
+      - name: flights
+        description: BTS Marketing Carrier On-Time Performance, one row per scheduled flight (src/01_download_ontime.py).
+      - name: t100_segments
+        description: BTS T-100 Domestic Segment (U.S. carriers), carrier x route x aircraft x month (src/03_download_t100.py).
+      - name: t100_carrier_month
+        description: BTS T-100 segment summary by carrier and month, from data.bts.gov (src/02_download_reference.py).
+      - name: complaints
+        description: Complaints per airline and month, parsed from DOT Air Travel Consumer Reports (src/04_parse_complaints.py).

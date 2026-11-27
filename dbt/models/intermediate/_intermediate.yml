@@ -1,0 +1,24 @@
+version: 2
+models:
+  - name: int_brand_mix
+    description: Share of each operating airline's flights sold under each brand, by route and month.
+    columns:
+      - name: share
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1.000001}
+  - name: int_route_brand_month
+    description: Passengers, seats and departures by city pair, brand and month (brand = airline the ticket is sold under).
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [month_start, market_a, market_b, brand]}
+    columns:
+      - name: passengers
+        data_tests:
+          - not_null
+          - at_least:
+              arguments: {min_value: 0}
+  - name: int_city_markets
+    columns:
+      - name: city_market_id
+        data_tests: [unique, not_null]

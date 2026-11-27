@@ -1,0 +1,8 @@
+sample,outcome,period,effect_pts,ci_low_pts,ci_high_pts,p_value,baseline_share_pct,relative_change_pct,routes
+Excluding routes Spirit flew in the baseline year,Passenger share,All months since bag fees (Jun 2025 – Aug 2026),-1.0674239118946862,-1.4794111059678503,-0.6554367178215218,3.8103965994839395e-07,35.57106325524527,-3.00082093198967,241
+Excluding routes Spirit flew in the baseline year,Passenger minus seat share (demand),All months since bag fees (Jun 2025 – Aug 2026),-0.07367423589129436,-0.28472229422516315,0.13737382244257443,0.4938416400901452,35.57106325524527,,241
+Excluding July (2024 baseline hit by the CrowdStrike outage),Passenger share,All months since bag fees (Jun 2025 – Aug 2026),0.01212034826231535,-0.40069025359794685,0.4249309501225776,0.954109716662814,32.39533772217076,0.037413866051534975,439
+Excluding July (2024 baseline hit by the CrowdStrike outage),Passenger minus seat share (demand),All months since bag fees (Jun 2025 – Aug 2026),0.12893019103738493,0.012637108235379557,0.24522327383939027,0.02978141396393298,32.39533772217076,,439
+Unweighted (every route counts equally),Passenger share,All months since bag fees (Jun 2025 – Aug 2026),-0.29788644794854097,-0.8391036307918759,0.24333073489479404,0.2806832047104495,32.58510174223794,-0.9141798921020714,439
+Unweighted (every route counts equally),Passenger minus seat share (demand),All months since bag fees (Jun 2025 – Aug 2026),-0.056433033051304864,-0.1704002457491963,0.057534179646586574,0.3317817411920184,32.58510174223794,,439
+Southwest load factor: overlap vs. Southwest-only routes,Southwest load factor,All months since bag fees (Jun 2025 – Aug 2026),2.069734158403817,1.091407559898932,3.048060756908703,3.375243166095873e-05,,,519

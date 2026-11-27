@@ -1,0 +1,48 @@
+version: 2
+models:
+  - name: dim_routes
+    description: City-pair routes with their competitive situation in the 12 months before bag fees.
+    columns:
+      - name: route_id
+        data_tests: [unique, not_null]
+      - name: route_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Overlap, Southwest only, Partial, No Southwest]
+  - name: fct_route_month
+    description: Southwest vs. rival brands by route and month, with the capacity / demand split.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [route_id, month_start]}
+    columns:
+      - name: wn_passenger_share
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: wn_seat_share
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: policy_period
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Before, Bag fees, Bag fees + assigned seats]
+  - name: fct_carrier_month
+    description: Domestic passengers, load factor and reliability by brand and month.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [month_start, carrier_code]}
+    columns:
+      - name: load_factor
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1.05}
+  - name: fct_complaints_month
+    description: Complaints to DOT per 100,000 passengers by airline and month.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [month_start, carrier_code]}
+  - name: meta_source_counts
+    description: Row counts and date ranges of the raw sources.
